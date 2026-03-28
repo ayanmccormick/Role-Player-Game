@@ -1,0 +1,78 @@
+{% extends "campaign_manager/base.html" %}
+
+{% block title %}{{ location.name }} — QuestLog{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <nav class="breadcrumb">
+      <a href="{% url 'campaign_detail' pk=location.campaign.pk %}">{{ location.campaign.name }}</a>
+      &rsaquo; {{ location.name }}
+    </nav>
+    <h1>{{ location.name }}</h1>
+    <p class="page-subtitle">
+      <span class="badge">{{ location.get_location_type_display }}</span>
+      &bull; Campaign: {{ location.campaign.name }}
+    </p>
+  </div>
+  <div class="header-actions">
+    {% if is_dm %}
+      <a href="{% url 'location_create' campaign_pk=location.campaign.pk %}" class="btn btn-secondary">
+        + Add Another Location
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+{% if location.description %}
+  <div class="card">
+    <h2>Description</h2>
+    <p>{{ location.description|linebreaks }}</p>
+  </div>
+{% endif %}
+
+<div class="two-col">
+  <section>
+    <h2>NPCs Here</h2>
+    {% if npcs %}
+      <div class="character-list">
+        {% for npc in npcs %}
+          <a href="{% url 'npc_detail' pk=npc.pk %}" class="card card-link card-compact">
+            <strong>{{ npc.name }}</strong>
+            <span class="text-muted">{{ npc.get_npc_role_display }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">No NPCs are tied to this location yet.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Quests Here</h2>
+    {% if quests %}
+      <div class="character-list">
+        {% for quest in quests %}
+          <a href="{% url 'quest_detail' pk=quest.pk %}" class="card card-link card-compact">
+            <strong>{{ quest.title }}</strong>
+            <span class="text-muted">{{ quest.get_status_display }}</span>
+            {% if quest.assigned_by %}
+              <span class="text-muted">Given by {{ quest.assigned_by.name }}</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">No quests are tied to this location yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<p style="margin-top: 2rem;">
+  <a href="{% url 'campaign_detail' pk=location.campaign.pk %}" class="btn btn-secondary">
+    &larr; Back to {{ location.campaign.name }}
+  </a>
+</p>
+
+{% endblock %}

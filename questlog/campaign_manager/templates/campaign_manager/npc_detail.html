@@ -1,0 +1,68 @@
+{% extends "campaign_manager/base.html" %}
+
+{% block title %}{{ npc.name }} — QuestLog{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <nav class="breadcrumb">
+      <a href="{% url 'campaign_detail' pk=npc.campaign.pk %}">{{ npc.campaign.name }}</a>
+      &rsaquo; {{ npc.name }}
+    </nav>
+    <h1>{{ npc.name }}</h1>
+    <p class="page-subtitle">
+      <span class="badge">{{ npc.get_npc_role_display }}</span>
+      {% if npc.location %}
+        &bull; Location:
+        <a href="{% url 'location_detail' pk=npc.location.pk %}">{{ npc.location.name }}</a>
+      {% endif %}
+    </p>
+  </div>
+  <div class="header-actions">
+    {% if is_dm %}
+      <a href="{% url 'npc_create' campaign_pk=npc.campaign.pk %}" class="btn btn-secondary">
+        + Add Another NPC
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+{% if npc.description %}
+  <div class="card">
+    <h2>Description</h2>
+    <p>{{ npc.description|linebreaks }}</p>
+  </div>
+{% endif %}
+
+<section class="dashboard-section">
+  <div class="section-header">
+    <h2>Quests Given</h2>
+  </div>
+
+  {% if quests_given %}
+    <div class="character-list">
+      {% for quest in quests_given %}
+        <a href="{% url 'quest_detail' pk=quest.pk %}" class="card card-link card-compact">
+          <strong>{{ quest.title }}</strong>
+          <span class="text-muted">{{ quest.get_status_display }}</span>
+          {% if quest.location %}
+            <span class="text-muted">Location: {{ quest.location.name }}</span>
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>This NPC is not assigned as the quest giver for any quests yet.</p>
+    </div>
+  {% endif %}
+</section>
+
+<p style="margin-top: 2rem;">
+  <a href="{% url 'campaign_detail' pk=npc.campaign.pk %}" class="btn btn-secondary">
+    &larr; Back to {{ npc.campaign.name }}
+  </a>
+</p>
+
+{% endblock %}

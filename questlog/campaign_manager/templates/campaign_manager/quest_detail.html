@@ -1,0 +1,106 @@
+{% extends "campaign_manager/base.html" %}
+
+{% block title %}{{ quest.title }} — QuestLog{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <nav class="breadcrumb">
+      <a href="{% url 'campaign_detail' pk=quest.campaign.pk %}">{{ quest.campaign.name }}</a>
+      &rsaquo; {{ quest.title }}
+    </nav>
+    <h1>{{ quest.title }}</h1>
+    <p class="page-subtitle">
+      <span class="badge badge-status-{{ quest.status }}">{{ quest.get_status_display }}</span>
+      {% if quest.assigned_by %}
+        &bull; Given by <a href="{% url 'npc_detail' pk=quest.assigned_by.pk %}">{{ quest.assigned_by.name }}</a>
+      {% endif %}
+      {% if quest.location %}
+        &bull; Location: <a href="{% url 'location_detail' pk=quest.location.pk %}">{{ quest.location.name }}</a>
+      {% endif %}
+    </p>
+  </div>
+  <div class="header-actions">
+    {% if is_dm %}
+      <a href="{% url 'quest_edit' pk=quest.pk %}" class="btn btn-secondary">Edit Quest</a>
+      <a href="{% url 'assign_character_to_quest' quest_pk=quest.pk %}" class="btn btn-primary">
+        + Assign Character
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="two-col">
+  <section>
+    <div class="card">
+      <h2>Description</h2>
+      {% if quest.description %}
+        <p>{{ quest.description|linebreaks }}</p>
+      {% else %}
+        <p class="text-muted">No quest description provided.</p>
+      {% endif %}
+    </div>
+
+    <div class="card" style="margin-top: 1rem;">
+      <h2>Rewards</h2>
+      <p><strong>Gold:</strong> {{ quest.reward_gold }} gp</p>
+      <p><strong>XP:</strong> {{ quest.reward_xp }}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <h2>Assigned Characters</h2>
+      {% if is_dm %}
+        <a href="{% url 'assign_character_to_quest' quest_pk=quest.pk %}" class="btn btn-primary btn-sm">
+          + Assign
+        </a>
+      {% endif %}
+    </div>
+
+    {% if character_assignments %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Character</th>
+            <th>Player</th>
+            <th>Role</th>
+            <th>Accepted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in character_assignments %}
+            <tr>
+              <td>
+                <a href="{% url 'character_detail' pk=entry.character.pk %}">{{ entry.character.name }}</a>
+              </td>
+              <td>{{ entry.character.player.username }}</td>
+              <td>{{ entry.get_role_in_quest_display }}</td>
+              <td>{{ entry.accepted_at|date:"M j, Y" }}</td>
+            </tr>
+            {% if entry.notes %}
+              <tr>
+                <td colspan="4" class="text-muted">
+                  <strong>Notes:</strong> {{ entry.notes }}
+                </td>
+              </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">
+        <p>No characters have been assigned to this quest yet.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<p style="margin-top: 2rem;">
+  <a href="{% url 'campaign_detail' pk=quest.campaign.pk %}" class="btn btn-secondary">
+    &larr; Back to {{ quest.campaign.name }}
+  </a>
+</p>
+
+{% endblock %}
